@@ -115,7 +115,6 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                           ),
                         ),
                         onPressed: () {
-                          // Change state to show uploaded QR
                           setState(() {
                             showUploadedQR = true;
                           });
