@@ -1,3 +1,4 @@
+import 'package:akf/models/responses/invoice_response.dart';
 import 'package:get/get.dart';
 import '../models/requests/invoice_paid_request.dart';
 import '../models/responses/invoice_paid_response.dart';
@@ -6,11 +7,11 @@ import '../repositories/invoice_paid_repo.dart';
 class PaidInvoiceController extends GetxController {
   final InvoicePaidRepo _repo = InvoicePaidRepo();
 
-  var isLoading = false.obs;
+  var isLoadingMap = <String, bool>{}.obs;
+  var invoices = <Invoice>[].obs; // reactive list
+
   var invoiceResponse = Rxn<InvoicePaidResponse>();
   var errorMessage = ''.obs;
-  
-  get invoices => null;
 
   // Fetch invoice status
   Future<void> fetchInvoiceStatus({
@@ -19,38 +20,33 @@ class PaidInvoiceController extends GetxController {
     required String year,
   }) async {
     try {
-      isLoading.value = true;
       errorMessage.value = '';
       final request = InvoicePaidRequest(month: month, year: year);
       final response = await _repo.getInvoiceStatus(id: id, request: request);
       invoiceResponse.value = response;
     } catch (e) {
       errorMessage.value = e.toString();
-    } finally {
-      isLoading.value = false;
     }
   }
 
   Future<void> markAsPaid(String id) async {
-  try {
-    isLoading.value = true;
-    errorMessage.value = '';
+    try {
+      isLoadingMap[id] = true;
 
-    final response = await _repo.markInvoicePaid(id);
+      final response = await _repo.markInvoicePaid(id);
 
-    final index = invoices.indexWhere((i) => i.id.toString() == id);
-    if (index != -1) {
-      invoices[index].status = "paid"; 
-      invoices.refresh(); 
+      // update UI list
+      final index = invoices.indexWhere((i) => i.id.toString() == id);
+      if (index != -1) {
+        invoices[index].paymentStatus = "paid"; // <-- correct field
+        invoices.refresh();
+      }
+
+      invoiceResponse.value = response;
+    } catch (e) {
+      errorMessage.value = e.toString();
+    } finally {
+      isLoadingMap[id] = false; // stop loader
     }
-
-    invoiceResponse.value = response;
-
-  } catch (e) {
-    errorMessage.value = e.toString();
-  } finally {
-    isLoading.value = false;
   }
-}
-
 }

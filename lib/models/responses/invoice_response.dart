@@ -46,7 +46,7 @@ class Invoice {
   final String qrcode;
   final String uploadqr;
   final String? transactionFile;
-  final String paymentStatus;
+   String paymentStatus;
   final String createdAt;
   final String updatedAt;
 
