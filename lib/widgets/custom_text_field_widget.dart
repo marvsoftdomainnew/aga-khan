@@ -11,8 +11,9 @@ class CustomTextFieldWidget extends StatefulWidget {
   final VoidCallback? toggleObscured;
   final String? Function(String?)? validator;
   final TextInputType? inputType;
-  final int? maxLength; // 🔹 Added
-  final List<TextInputFormatter>? inputFormatters; // 🔹 Added
+  final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
+  final Color? borderColor;
 
   const CustomTextFieldWidget({
     super.key,
@@ -26,6 +27,7 @@ class CustomTextFieldWidget extends StatefulWidget {
     this.inputType,
     this.maxLength,
     this.inputFormatters,
+    this.borderColor,
   });
 
   @override
@@ -37,6 +39,9 @@ class __CustomTextFieldState extends State<CustomTextFieldWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final Color effectiveBorderColor =
+        widget.borderColor ?? AppColors.borderGrey;
+
     return TextFormField(
       controller: widget.controller,
       keyboardType: widget.inputType,
@@ -48,11 +53,11 @@ class __CustomTextFieldState extends State<CustomTextFieldWidget> {
         counterText: "",
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.borderGrey),
+          borderSide: BorderSide(color: effectiveBorderColor),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.borderGrey),
+          borderSide: BorderSide(color: effectiveBorderColor),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

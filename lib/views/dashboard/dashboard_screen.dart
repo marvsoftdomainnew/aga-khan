@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:io';
 import 'package:akf/views/dashboard/invoice_screen.dart';
 import 'package:akf/views/dashboard/profile_screen.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import '../../roots/routes.dart';
+import '../../viewmodels/dashboard_data_controller.dart';
 import '../../viewmodels/selected_index_controller.dart';
 import '../../viewmodels/logout_controller.dart';
 import '../../widgets/custom_appBar.dart';
@@ -25,6 +25,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   final SelectedIndexController _selectedIndexController = Get.put(SelectedIndexController());
   final LogoutController _logoutController = Get.put(LogoutController());
+  final DashboardDataController _dashboardController = Get.put(DashboardDataController());
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final List<String> _titles = [
@@ -43,6 +44,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    _dashboardController.fetchDashboardData();
   }
 
   @override
@@ -115,15 +117,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   right: 15,
                   child: Center(
                     child: CustomFloatingButton(
-                      label: "Add Connection",
-                      iconSize: screenWidth * 0.05,
-                      textSize: screenWidth * 0.035,
+                      label: "Beneficiaries",
+                      textSize: screenWidth * 0.045,
                       padding: EdgeInsets.symmetric(
                         horizontal: screenWidth * 0.04,
-                        vertical: screenWidth * 0.035,
+                        vertical: screenWidth * 0.030,
                       ),
                       onTap: () {
-                        Get.toNamed(AppRoutes.addConnection);
+                        Get.toNamed(AppRoutes.beneficiary);
                       },
                     ),
                   ),
@@ -217,8 +218,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _drawerTile(Icons.dashboard, "Dashboard डैशबोर्ड", () {
                     Navigator.pop(context);
                   }, iconSize, fontSize),
-                  _drawerTile(Icons.contacts, "Add Connection कनेक्शन जोड़ें", () {
-                  }, iconSize, fontSize),
+                  // _drawerTile(Icons.contacts, "Add Connection कनेक्शन जोड़ें", () {
+                  // }, iconSize, fontSize),
                   _drawerTile(Icons.beenhere_outlined,
                       "Beneficiary Details लाभार्थी विवरण", () {
                       }, iconSize, fontSize),

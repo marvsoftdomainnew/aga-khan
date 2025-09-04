@@ -7,10 +7,12 @@ class CustomFloatingButton extends StatelessWidget {
   final double textSize;
   final EdgeInsets? padding;
   final VoidCallback onTap;
+  final IconData? icon;
 
   const CustomFloatingButton({
     super.key,
     required this.label,
+    this.icon,
     this.iconSize = 20,
     this.textSize = 14,
     this.padding,
@@ -44,8 +46,10 @@ class CustomFloatingButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.add, color: AppColors.white, size: iconSize),
-              const SizedBox(width: 8),
+              if (icon != null) ...[
+                Icon(icon, color: AppColors.white, size: iconSize),
+                const SizedBox(width: 8),
+              ],
               Text(
                 label,
                 style: TextStyle(
