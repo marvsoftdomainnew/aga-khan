@@ -40,6 +40,7 @@ dependencies:
   fluttertoast: ^8.2.12
   shared_preferences: ^2.5.3
   lucide_icons_flutter: ^3.0.9
+  intl: ^0.20.2
 
 
 dev_dependencies:

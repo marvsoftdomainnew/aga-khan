@@ -1,15 +1,15 @@
-class RegistrationResponse {
+class CommonResponse {
   final int? statusCode;
   final String? message;
 
-  RegistrationResponse({
+  CommonResponse({
     this.statusCode,
     this.message,
   });
 
   /// Create object from JSON
-  factory RegistrationResponse.fromJson(Map<String, dynamic> json) {
-    return RegistrationResponse(
+  factory CommonResponse.fromJson(Map<String, dynamic> json) {
+    return CommonResponse(
       statusCode: json['statusCode'] as int?,
       message: json['message'] as String?,
     );
