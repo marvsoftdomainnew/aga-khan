@@ -1,3 +1,4 @@
+import 'package:akf/views/add_connection_screen.dart';
 import 'package:get/get_navigation/src/routes/get_route.dart';
 import 'package:get/get_navigation/src/routes/transitions_type.dart';
 import '../views/auth/forgot_password_screen.dart';
@@ -12,6 +13,7 @@ class AppRoutes {
   static const registration = '/registration';
   static const forgot = '/forgot';
   static const dashboard = '/dashboard';
+  static const addConnection = '/addConnection';
 
 
 
@@ -37,6 +39,7 @@ class AppRoutes {
       _buildPage(name: registration, page: () => const RegistrationScreen()),
       _buildPage(name: forgot, page: () => const ForgotPasswordScreen()),
       _buildPage(name: dashboard, page: () => const DashboardScreen()),
+      _buildPage(name: addConnection, page: () => const AddConnectionScreen()),
     ];
   }
 }

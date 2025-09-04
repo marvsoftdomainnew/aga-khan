@@ -8,9 +8,11 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
+import '../../roots/routes.dart';
 import '../../viewmodels/selected_index_controller.dart';
 import '../../viewmodels/logout_controller.dart';
 import '../../widgets/custom_appBar.dart';
+import '../../widgets/custom_floating_button.dart';
 import 'home_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -104,7 +106,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _scaffoldKey.currentState?.openDrawer();
             },
           ),
-          body: _pages[index],
+          body: Stack(
+            children: [
+              _pages[index],
+              if (index == 0)
+                Positioned(
+                  bottom: 15,
+                  right: 15,
+                  child: Center(
+                    child: CustomFloatingButton(
+                      label: "Add Connection",
+                      iconSize: screenWidth * 0.05,
+                      textSize: screenWidth * 0.035,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.04,
+                        vertical: screenWidth * 0.035,
+                      ),
+                      onTap: () {
+                        Get.toNamed(AppRoutes.addConnection);
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          ),
           bottomNavigationBar: BottomNavigationBar(
             currentIndex: index,
             backgroundColor: AppColors.lightPrimary,

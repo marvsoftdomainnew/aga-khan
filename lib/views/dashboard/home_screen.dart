@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../constants/app_keys.dart';
+import '../../services/sharedpreferences_service.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -17,6 +20,19 @@ class _HomeScreenState extends State<HomeScreen> {
   double progressCompleted = 0.7;
   double progressInProgress = 0.2;
   double progressNotStarted = 0.1;
+
+  @override
+  void initState() {
+    super.initState();
+    _getToken();
+  }
+
+  Future<void> _getToken() async {
+    final prefs = await SharedPreferencesService.getInstance();
+    final token = prefs.getString(AppKeys.token);
+    // Print token in console
+    debugPrint("🔑 Token: $token");
+  }
 
   @override
   Widget build(BuildContext context) {
