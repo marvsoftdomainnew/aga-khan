@@ -2,12 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../constants/app_keys.dart';
 import '../../services/sharedpreferences_service.dart';
-import '../../viewmodels/dashboard_data_controller.dart';
+import '../../viewmodels/dash_board_data_controller.dart';
+import '../../widgets/custom_floating_button.dart';
+import 'benifeciory_screen.dart'; // Import your custom button
 
-class HomeScreen extends StatelessWidget {
-  HomeScreen({super.key});
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
-  final DashboardDataController _dashboardController = Get.find();
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late final DashboardDataController _dashboardController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Ensure the controller is registered before using it
+    if (!Get.isRegistered<DashboardDataController>()) {
+      _dashboardController = Get.put(DashboardDataController());
+    } else {
+      _dashboardController = Get.find<DashboardDataController>();
+    }
+
+    // Fetch dashboard data
+    _dashboardController.fetchDashboardData();
+    _getToken(); // Optional: debug token
+  }
 
   Future<void> _getToken() async {
     final prefs = await SharedPreferencesService.getInstance();
@@ -17,43 +40,59 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    _getToken(); // Debugging token (optional)
-
     final size = MediaQuery.of(context).size;
     final double cardHeight = size.height * 0.12;
     final double fontSize = size.width * 0.04;
 
     return Scaffold(
-      body: Obx(() {
-        if (_dashboardController.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
+      body: Stack(
+        children: [
+          Obx(() {
+            if (_dashboardController.isLoading.value) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-        final data = _dashboardController.dashboardData.value;
+            final data = _dashboardController.dashboardData.value;
 
-        if (data == null) {
-          return const Center(child: Text("No dashboard data available"));
-        }
-
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(size.width * 0.04),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: size.height * 0.03),
-              _buildCollectionDetails(
-                cardHeight,
-                fontSize,
-                totalUsers: data.beneficiaries?.toString() ?? "0",
-                billedAmount: data.billedAmount ?? "0",
-                collectedAmount: data.collectAmount?.toString() ?? "0",
-                dueAmount: data.dueAmount?.toString() ?? "0",
+            return SingleChildScrollView(
+              padding: EdgeInsets.all(size.width * 0.04),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: size.height * 0.03),
+                  _buildCollectionDetails(
+                    cardHeight,
+                    fontSize,
+                    totalUsers: data?.beneficiaries?.toString() ?? "0",
+                    billedAmount: data?.billedAmount ?? "0",
+                    collectedAmount: data?.collectAmount?.toString() ?? "0",
+                    dueAmount: data?.dueAmount?.toString() ?? "0",
+                  ),
+                  SizedBox(height: size.height * 0.04),
+                ],
               ),
-              SizedBox(height: size.height * 0.04),
-            ],
-          ),
-        );
-      }),
+            );
+          }),
+
+          // Custom Floating Button at bottom-right
+         Padding(
+           padding: const EdgeInsets.only(bottom: 8.0),
+           child: Align(
+                alignment: Alignment.bottomRight,
+                child: CustomFloatingButton(
+                  label: "Add Connection", // Your button label
+                  icon: Icons.add,          // Optional icon
+                  onTap: () {
+                    // Handle button tap here
+                    // debugPrint("Floating button tapped");
+                    // // You can navigate to another screen:
+                    Get.to(() => BeneficiaryScreen());
+                  },
+                ),
+              ),
+         ),
+        ],
+      ),
     );
   }
 
@@ -70,15 +109,19 @@ class HomeScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            _buildCollectionCard('Total Users \n कुल उपयोगकर्ता', totalUsers, Colors.blueAccent, cardHeight, fontSize),
-            _buildCollectionCard('Billed Amount \n बिल राशि', billedAmount, Colors.orangeAccent, cardHeight, fontSize),
+            _buildCollectionCard(
+                'Total Users \n कुल उपयोगकर्ता', totalUsers, Colors.blueAccent, cardHeight, fontSize),
+            _buildCollectionCard(
+                'Billed Amount \n बिल राशि', billedAmount, Colors.orangeAccent, cardHeight, fontSize),
           ],
         ),
         const SizedBox(height: 10),
         Row(
           children: [
-            _buildCollectionCard('Collected Amount \n एकत्रित राशि', collectedAmount, Colors.green, cardHeight, fontSize),
-            _buildCollectionCard('Due Amount \n बकाया राशि', dueAmount, Colors.red, cardHeight, fontSize),
+            _buildCollectionCard(
+                'Collected Amount \n एकत्रित राशि', collectedAmount, Colors.green, cardHeight, fontSize),
+            _buildCollectionCard(
+                'Due Amount \n बकाया राशि', dueAmount, Colors.red, cardHeight, fontSize),
           ],
         ),
       ],
@@ -100,7 +143,9 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(title, style: TextStyle(color: Colors.white, fontSize: fontSize), textAlign: TextAlign.center),
+              Text(title,
+                  style: TextStyle(color: Colors.white, fontSize: fontSize),
+                  textAlign: TextAlign.center),
               SizedBox(height: height * 0.05),
               Text(
                 value,
@@ -117,4 +162,3 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-

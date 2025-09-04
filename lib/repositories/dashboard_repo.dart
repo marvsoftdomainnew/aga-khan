@@ -1,17 +1,23 @@
-import 'package:akf/models/responses/beneficiary_response.dart';
+
 import '../constants/api_constants.dart';
 import '../constants/app_keys.dart';
+import '../models/responses/dashboard_response.dart';
 import '../services/api_services.dart';
 import '../services/sharedpreferences_service.dart';
 
-class BeneficiaryRepository {
+class DashboardDataRepository {
   final _api = ApiService();
 
-  Future<BeneficiaryResponse> getBeneficiaries() async {
+  Future<DashboardDataResponse> getDashboardData() async {
     final prefs = await SharedPreferencesService.getInstance();
     final token = prefs.getString(AppKeys.token);
 
-    final response = await _api.get(ApiConstants.getbeneficiaryUrl, token: token);
-    return BeneficiaryResponse.fromJson(response.data);
+    final response = await _api.post(ApiConstants.dashboardDataUrl, token: token);
+
+    return DashboardDataResponse.fromJson(response.data);
   }
 }
+
+
+
+

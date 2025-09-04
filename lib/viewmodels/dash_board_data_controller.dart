@@ -1,32 +1,28 @@
-import 'package:akf/models/requests/add_beneficiary_request.dart';
-import 'package:akf/repositorys/add_beneficiary_repository.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
-import '../models/responses/common_response.dart';
+import '../models/responses/dashboard_response.dart';
+import '../repositories/dashboard_repo.dart';
 import '../utils/snackbar_util.dart';
 
-class AddBeneficiaryController extends GetxController {
-  final AddBeneficiaryRepository _repository = AddBeneficiaryRepository();
+class DashboardDataController extends GetxController {
+  final DashboardDataRepository _repository = DashboardDataRepository();
 
   final isLoading = false.obs;
   final errorText = RxnString();
+  final dashboardData = Rxn<DashboardDataResponse>();
 
-  Future<void> addBeneficiary(AddBeneficiaryRequest request,BuildContext context) async {
+  /// Fetch Dashboard Data
+  Future<void> fetchDashboardData() async {
     isLoading.value = true;
     errorText.value = null;
 
     try {
-      final CommonResponse response = await _repository.addBeneficiary(request);
+      final response = await _repository.getDashboardData();
 
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        SnackbarUtil.showSuccess(
-          "Success",
-          response.message ?? "Beneficiary added successfully",
-        );
-        Navigator.pop(context);
+      if (response.statusCode == 200) {
+        dashboardData.value = response;
       } else {
-        final message = response.message ?? "Failed to add beneficiary";
+        final message = "Failed to load dashboard data";
         errorText.value = message;
         SnackbarUtil.showError("Error", message);
       }

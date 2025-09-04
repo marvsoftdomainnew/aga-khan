@@ -112,15 +112,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       if (value.length < 6) {
                         return 'Password must be at least 6 characters (पासवर्ड कम से कम 6 अक्षरों का होना चाहिए)';
                       }
-                      if (!RegExp(r'(?=.*[A-Z])').hasMatch(value)) {
-                        return 'Password must contain at least one capital letter (पासवर्ड में कम से कम एक बड़े अक्षर का होना चाहिए)';
-                      }
-                      if (!RegExp(r'(?=.*[0-9])').hasMatch(value)) {
-                        return 'Password must contain at least one number (पासवर्ड में कम से कम एक अंक होना चाहिए)';
-                      }
-                      if (!RegExp(r'(?=.*[!@#$%^&*(),.?":{}|<>])').hasMatch(value)) {
-                        return 'Password must contain at least one symbol (पासवर्ड में कम से कम एक प्रतीक होना चाहिए)';
-                      }
+                      // if (!RegExp(r'(?=.*[A-Z])').hasMatch(value)) {
+                      //   return 'Password must contain at least one capital letter (पासवर्ड में कम से कम एक बड़े अक्षर का होना चाहिए)';
+                      // }
+                      // if (!RegExp(r'(?=.*[0-9])').hasMatch(value)) {
+                      //   return 'Password must contain at least one number (पासवर्ड में कम से कम एक अंक होना चाहिए)';
+                      // }
+                      // if (!RegExp(r'(?=.*[!@#$%^&*(),.?":{}|<>])').hasMatch(value)) {
+                      //   return 'Password must contain at least one symbol (पासवर्ड में कम से कम एक प्रतीक होना चाहिए)';
+                      // }
                       return null;
                     },
 

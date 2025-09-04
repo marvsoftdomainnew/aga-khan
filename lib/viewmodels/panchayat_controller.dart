@@ -1,28 +1,30 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
-import '../models/responses/beneficiary_response.dart';
-import '../repositorys/beneficiary_repository.dart';
+import '../models/requests/panchayat_request.dart';
+import '../models/responses/panchayat_response.dart';
+import '../repositories/panchayat_repo.dart';
 import '../utils/snackbar_util.dart';
 
-class BeneficiaryController extends GetxController {
-  final BeneficiaryRepository _repository = BeneficiaryRepository();
+class PanchayatController extends GetxController {
+  final PanchayatRepository _repository = PanchayatRepository();
 
   final isLoading = false.obs;
   final errorText = RxnString();
-  final beneficiaries = <Beneficiary>[].obs;
+  final panchayats = <PanchayatResponse>[].obs;
 
-  /// Fetch all beneficiaries
-  Future<void> fetchBeneficiaries() async {
+  Future<void> fetchPanchayats(String blockName) async {
     isLoading.value = true;
     errorText.value = null;
 
     try {
-      final response = await _repository.getBeneficiaries();
+      final request = PanchayatRequest(block: blockName);
+      final response = await _repository.getPanchayats(request);
 
-      if (response.statusCode == 200 && response.beneficiary != null) {
-        beneficiaries.assignAll(response.beneficiary!.reversed.toList());
+      if (response.isNotEmpty) {
+        panchayats.assignAll(response);
+        // SnackbarUtil.showSuccess("Success", "Panchayats fetched successfully");
       } else {
-        final message = "Failed to load beneficiaries";
+        final message = "No panchayats found";
         errorText.value = message;
         SnackbarUtil.showError("Error", message);
       }

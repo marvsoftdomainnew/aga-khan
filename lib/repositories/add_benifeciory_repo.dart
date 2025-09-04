@@ -1,7 +1,7 @@
-import 'package:akf/models/responses/common_response.dart';
 import '../constants/api_constants.dart';
 import '../constants/app_keys.dart';
-import '../models/requests/add_beneficiary_request.dart';
+import '../models/requests/add_benifeciory_request.dart';
+import '../models/responses/common_response.dart';
 import '../services/api_services.dart';
 import '../services/sharedpreferences_service.dart';
 

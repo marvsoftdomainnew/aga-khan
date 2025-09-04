@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import '../../Constants/app_colors.dart';
-import '../../models/requests/add_beneficiary_request.dart';
-import '../../viewmodels/add_beneficiary_controller.dart';
+import '../../models/requests/add_benifeciory_request.dart';
+import '../../viewmodels/add_benificory_controller.dart';
 import '../../widgets/custom_text_field_widget.dart';
 import 'package:intl/intl.dart';
 
@@ -473,3 +473,4 @@ class _AddBeneficiaryScreenState extends State<AddBeneficiaryScreen> {
     );
   }
 }
+

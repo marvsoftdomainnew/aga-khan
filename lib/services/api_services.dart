@@ -15,7 +15,10 @@ class ApiService {
 
   Dio get dio => _dio;
 
-  Options _getOptionsWithAuthorization({String? token, required String contentType}) {
+  Options _getOptionsWithAuthorization({
+    String? token,
+    required String contentType,
+  }) {
     return Options(
       headers: {
         if (token != null) 'Authorization': 'Bearer $token',
@@ -24,8 +27,12 @@ class ApiService {
     );
   }
 
-
-  Future<Response> post(String path, {dynamic data, String? token, bool isMultipart = false}) async {
+  Future<Response> post(
+    String path, {
+    dynamic data,
+    String? token,
+    bool isMultipart = false,
+  }) async {
     try {
       return await _dio.post(
         path,
@@ -40,55 +47,82 @@ class ApiService {
     }
   }
 
-
-
-  Future<Response> get(String path, {Map<String, dynamic>? queryParameters, String? token}) async {
+  Future<Response> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    String? token,
+  }) async {
     try {
       return await _dio.get(
         path,
         queryParameters: queryParameters,
-        options: _getOptionsWithAuthorization(token: token, contentType: 'application/json'),
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            // GET request ke liye Content-Type mat bhejo
+          },
+        ),
+        // options: _getOptionsWithAuthorization(token: token, contentType: 'application/json'),
       );
     } on DioError catch (e) {
       rethrow;
     }
   }
 
-  Future<Response> put(String path, {Map<String, dynamic>? data, String? token}) async {
+  Future<Response> put(
+    String path, {
+    Map<String, dynamic>? data,
+    String? token,
+  }) async {
     try {
       return await _dio.put(
         path,
         data: data,
-        options: _getOptionsWithAuthorization(token: token, contentType:'application/json',),
+        options: _getOptionsWithAuthorization(
+          token: token,
+          contentType: 'application/json',
+        ),
       );
     } on DioError catch (e) {
       rethrow;
     }
   }
 
-  Future<Response> patch(String path, {Map<String, dynamic>? data, String? token}) async {
+  Future<Response> patch(
+    String path, {
+    Map<String, dynamic>? data,
+    String? token,
+  }) async {
     try {
       return await _dio.patch(
         path,
         data: data,
-        options: _getOptionsWithAuthorization(token: token, contentType: 'application/json'),
+        options: _getOptionsWithAuthorization(
+          token: token,
+          contentType: 'application/json',
+        ),
       );
     } on DioError catch (e) {
       rethrow;
     }
   }
 
-  Future<Response> delete(String path, {Map<String, dynamic>? data, String? token}) async {
+  Future<Response> delete(
+    String path, {
+    Map<String, dynamic>? data,
+    String? token,
+  }) async {
     try {
       return await _dio.delete(
         path,
         data: data,
-        options: _getOptionsWithAuthorization(token: token, contentType: 'application/json'),
+        options: _getOptionsWithAuthorization(
+          token: token,
+          contentType: 'application/json',
+        ),
       );
     } on DioError catch (e) {
       rethrow;
     }
   }
 }
-
-

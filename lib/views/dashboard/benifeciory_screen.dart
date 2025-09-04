@@ -1,6 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../viewmodels/beneficiary_controller.dart';
+import '../../viewmodels/benifeciory_controller.dart';
 import '../../widgets/custom_appBar.dart';
 import '../../widgets/custom_floating_button.dart';
 import '../../roots/routes.dart';
@@ -159,3 +160,4 @@ class _BeneficiaryScreenState extends State<BeneficiaryScreen> {
     );
   }
 }
+

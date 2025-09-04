@@ -1,28 +1,30 @@
-import 'package:akf/models/responses/dashboard_data_response.dart';
-import 'package:akf/repositorys/dashboard_data_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
+import '../models/requests/state_request.dart';
+import '../models/responses/city_response.dart';
+import '../repositories/city_repo.dart';
 import '../utils/snackbar_util.dart';
 
-class DashboardDataController extends GetxController {
-  final DashboardDataRepository _repository = DashboardDataRepository();
+class CityController extends GetxController {
+  final CityRepository _repository = CityRepository();
 
   final isLoading = false.obs;
   final errorText = RxnString();
-  final dashboardData = Rxn<DashboardDataResponse>();
+  final cities = <City>[].obs;
 
-  /// Fetch Dashboard Data
-  Future<void> fetchDashboardData() async {
+  Future<void> fetchCities(int stateId) async {
     isLoading.value = true;
     errorText.value = null;
 
     try {
-      final response = await _repository.getDashboardData();
+      final request = StateRequest(state: stateId.toString());
+      final response = await _repository.getCities(request);
 
-      if (response.statusCode == 200) {
-        dashboardData.value = response;
+      if (response.statusCode == 200 && response.city.isNotEmpty) {
+        cities.assignAll(response.city);
+        // SnackbarUtil.showSuccess("Success", "Cities fetched successfully");
       } else {
-        final message = "Failed to load dashboard data";
+        final message = "No cities found";
         errorText.value = message;
         SnackbarUtil.showError("Error", message);
       }
