@@ -196,8 +196,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         isPassword: true,
                         obscured: obscureConfirmPassword,
                         toggleObscured: () => setState(
-                          () =>
-                              obscureConfirmPassword = !obscureConfirmPassword,
+                              () =>
+                          obscureConfirmPassword = !obscureConfirmPassword,
                         ),
                         validator: (v) => v == _passwordController.text
                             ? null
@@ -216,7 +216,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           });
 
                           if (v != null) {
-                            int stateId = int.tryParse(v) ?? 0;
+                            int stateId = int.tryParse(v) ?? 1;
                             cityController.fetchCities(stateId); // 👈 API call
                           }
                         },
@@ -408,13 +408,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       items: items
           .map(
             (e) => DropdownMenuItem(
-              value: e,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(e),
-              ),
-            ),
-          )
+          value: e,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(e),
+          ),
+        ),
+      )
           .toList(),
       onChanged: onChanged,
       validator: (val) => val == null ? "Select $label" : null,
