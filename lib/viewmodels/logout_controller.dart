@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import '../models/responses/logout_response.dart';
-import '../repositorys/logout_repository.dart';
+import '../repositories/logout_repository.dart';
 import '../roots/routes.dart';
 import '../services/sharedpreferences_service.dart';
 import '../utils/snackbar_util.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:akf/views/dashboard/invoice_screen.dart';
+import 'package:akf/views/dashboard/invoice_list_screen.dart';
 import 'package:akf/views/dashboard/profile_screen.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/cupertino.dart';
@@ -118,7 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 label: "Home",
               ),
               BottomNavigationBarItem(
-                icon: Icon(index == 1 ? Icons.shopping_cart_rounded : Icons.shopping_cart_outlined),
+                icon: Icon(index == 1 ? Icons.list_alt : Icons.shopping_cart_outlined),
                 label: "Invoice",
               ),
               BottomNavigationBarItem(

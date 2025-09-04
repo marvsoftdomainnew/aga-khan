@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import '../models/requests/registration_request.dart';
-import '../repositorys/registration_repository.dart';
+import '../repositories/registration_repository.dart';
 import '../roots/routes.dart';
 import '../utils/snackbar_util.dart';
 

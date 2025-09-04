@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import '../constants/app_keys.dart';
 import '../models/requests/login_request.dart';
-import '../repositorys/login_repository.dart';
+import '../repositories/login_repository.dart';
 import '../roots/routes.dart';
 import '../services/sharedpreferences_service.dart';
 import '../utils/snackbar_util.dart';
