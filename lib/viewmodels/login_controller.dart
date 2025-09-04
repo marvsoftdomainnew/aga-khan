@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import '../constants/app_keys.dart';
@@ -26,6 +28,11 @@ class LoginController extends GetxController {
         final prefs = await SharedPreferencesService.getInstance();
         await prefs.setString(AppKeys.token, token);
         await prefs.setBool(AppKeys.isLogin, true);
+
+        // save only user data separately
+        if (response.user != null) {
+          await prefs.setString(AppKeys.user, jsonEncode(response.user!.toJson()));
+        }
         SnackbarUtil.showSuccess("Success", response.message ?? "Login successful");
         Get.offAllNamed(AppRoutes.dashboard);
       } else {

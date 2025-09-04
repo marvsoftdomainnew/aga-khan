@@ -1,4 +1,6 @@
-
+import 'package:akf/widgets/custom_appBar.dart';
+import 'package:akf/widgets/custom_button_widget.dart';
+import 'package:akf/widgets/custom_text_field_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
@@ -7,46 +9,63 @@ class ForgotPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextEditingController _emailController = TextEditingController();
+    final size = MediaQuery.of(context).size;
+    final double padding = size.width * 0.05;
+    final double textSize = size.width * 0.040;
+
+    final TextEditingController emailController = TextEditingController();
 
     return Scaffold(
-      appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.white),
-        title: Center(child: Text("Forgot Password",style: TextStyle(color: Colors.white),)),
-        backgroundColor: Colors.blueAccent
+      appBar: CustomAppBar(
+        title: "Forgot Password\nपासवर्ड भूल गए",
+        showBack: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(padding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SizedBox(height: size.height * 0.03),
             Text(
-              "Enter your email to reset your password",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-            SizedBox(height: 20),
-            TextFormField(
-              controller: _emailController,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: "Email",
+              "Enter your email to reset your password\nअपना पासवर्ड रीसेट करने के लिए अपना ईमेल दर्ज करें",
+              style: TextStyle(
+                fontSize: textSize,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
               ),
-              keyboardType: TextInputType.emailAddress,
             ),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                // Handle reset password logic here
-                Fluttertoast.showToast(
-                  msg: "Password reset link sent to ${_emailController.text}",
-                  backgroundColor: Colors.green,
-                  textColor: Colors.white,
-                );
+            SizedBox(height: size.height * 0.05),
+
+            CustomTextFieldWidget(
+              controller: emailController,
+              hintText: "Enter Email (ईमेल दर्ज करें)",
+              icon: Icons.email,
+              inputType: TextInputType.emailAddress,
+              validator: (v) {
+                if (v == null || v.isEmpty)
+                  return "Enter your email (अपना ईमेल दर्ज करें)";
+                final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
+                return emailRegex.hasMatch(v)
+                    ? null
+                    : "Enter valid email (मान्य ईमेल दर्ज करें)";
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent
+            ),
+            SizedBox(height: size.height * 0.04),
+            Center(
+              child: CustomButtonWidget(
+                label: "Reset Password (पासवर्ड रीसेट करें)",
+                onPressed: () {
+                  Fluttertoast.showToast(
+                    msg:
+                    "Password reset link sent to ${emailController.text}",
+                    backgroundColor: Colors.green,
+                    textColor: Colors.white,
+                  );
+                },
+                width: double.infinity,
+                height: size.height * 0.06,
+                fontSize: textSize,
               ),
-              child: Text("Reset Password",style: TextStyle(color: Colors.white),),
             ),
           ],
         ),

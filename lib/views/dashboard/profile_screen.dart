@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../Constants/app_colors.dart';
+import '../../models/responses/login_response.dart'; // Make sure you have User model in LoginResponse
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -10,6 +12,25 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  User? user;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userData = prefs.getString("user"); // 🔹 same key you saved
+
+    if (userData != null) {
+      setState(() {
+        user = User.fromJson(jsonDecode(userData));
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -51,7 +72,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "User उपयोगकर्ता",
+                        user?.name ?? "User उपयोगकर्ता",
                         style: TextStyle(
                           fontSize: size.width * 0.05,
                           fontWeight: FontWeight.w600,
@@ -60,7 +81,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       SizedBox(height: size.height * 0.005),
                       Text(
-                        "9453306043",
+                        user?.mobile ?? "N/A",
                         style: TextStyle(
                           fontSize: size.width * 0.04,
                           color: Colors.grey[600],
@@ -84,7 +105,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildMenuItem(Icons.help, "Help & Support\nसहायता एवं समर्थन", iconSize),
                 _buildMenuItem(Icons.star, "Rate Us\nरेटिंग", iconSize),
                 _buildMenuItem(Icons.info, "About Us\nविषय में", iconSize),
-                _buildMenuItem(Icons.qr_code, "QR Code\nक्यू आर", iconSize),
+                _buildMenuItem(Icons.qr_code, "QR Code\nक्यू आर", iconSize, onTap: _showQrBottomSheet),
                 _buildMenuItem(Icons.logout, "Logout\nलॉग आउट", iconSize, isLogout: true),
               ],
             ),
@@ -101,6 +122,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       double iconSize, {
         String? trailing,
         bool isLogout = false,
+        VoidCallback? onTap,
       }) {
     return Card(
       elevation: 0,
@@ -131,12 +153,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
         )
             : const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
         onTap: () {
-          // Handle navigation
           if (isLogout) {
             _showLogoutDialog();
+          } else {
+            onTap?.call();
           }
         },
       ),
+    );
+  }
+
+  void _showQrBottomSheet() {
+    if (user == null) return;
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                user!.name ?? "N/A",
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(user!.email ?? "No Email"),
+              const SizedBox(height: 8),
+              Text(user!.mobile ?? "No Mobile"),
+              const SizedBox(height: 16),
+              if (user!.qrcode != null)
+                SizedBox(
+                  height: 200,
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      user!.qrcode!,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Close"),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
