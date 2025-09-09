@@ -31,6 +31,7 @@ class AppColors {
   static const Color borderGrey = Color(0xFFDDDDDD);
   static const Color hintTextGrey = Color(0xFF757575);
   static const Color iconGrey = Color(0xFFB0B0B0);
+  static const Color boreGrey = Color(0xFFB0B0B0);
 
   // Theme-specific colors
   static const Color lightBackground = Color(0xFFEAF4F7); // Very Light Blue-Grey

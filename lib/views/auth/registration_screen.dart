@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../Constants/app_colors.dart';
+import '../../constants/app_keys.dart';
 import '../../models/requests/registration_request.dart';
+import '../../services/sharedpreferences_service.dart';
 import '../../viewmodels/block_controller.dart';
 import '../../viewmodels/city_controller.dart';
 import '../../viewmodels/registration_controller.dart';
@@ -23,12 +25,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final RegistrationController controller = Get.put(RegistrationController());
   final CityController cityController = Get.put(CityController());
   final BlockController blockController = Get.put(BlockController());
-  final PanchayatController panchayatController = Get.put(
-    PanchayatController(),
-  );
+  final PanchayatController panchayatController = Get.put(PanchayatController());
   final GramController gramController = Get.put(GramController());
 
-  // Controllers
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
@@ -50,8 +49,23 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
+  String? selectedMission;
 
-  void _register() {
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSelectedMission();
+  }
+
+  Future<void> _loadSelectedMission() async {
+    final prefs = await SharedPreferencesService.getInstance();
+    setState(() {
+      selectedMission = prefs.getString(AppKeys.selectedMission) ?? '';
+    });
+  }
+
+  Future<void> _register() async {
     if (_formKey.currentState!.validate()) {
       final request = RegistrationRequest(
         name: _nameController.text.trim(),
@@ -69,6 +83,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         upi: _upiController.text.trim(),
       );
       controller.register(request);
+      final prefs = await SharedPreferencesService.getInstance();
+      await prefs.remove(AppKeys.selectedMission);
     }
   }
 
@@ -82,299 +98,273 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         backgroundColor: AppColors.primary,
         elevation: 0,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(size.width * 0.04),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Name
-                      CustomTextFieldWidget(
-                        controller: _nameController,
-                        hintText: "Enter Full Name (पूरा नाम दर्ज करें)",
-                        icon: Icons.person,
-                        validator: (v) => v == null || v.isEmpty
-                            ? "Enter your name (अपना नाम दर्ज करें)"
-                            : null,
-                      ),
-                      SizedBox(height: size.height * 0.02),
-
-                      // Email
-                      CustomTextFieldWidget(
-                        controller: _emailController,
-                        hintText: "Enter Email (ईमेल दर्ज करें)",
-                        icon: Icons.email,
-                        inputType: TextInputType.emailAddress,
-                        validator: (v) {
-                          if (v == null || v.isEmpty)
-                            return "Enter your email (अपना ईमेल दर्ज करें)";
-                          final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
-                          return emailRegex.hasMatch(v)
-                              ? null
-                              : "Enter valid email (मान्य ईमेल दर्ज करें)";
-                        },
-                      ),
-                      SizedBox(height: size.height * 0.02),
-
-                      // Mobile
-                      CustomTextFieldWidget(
-                        controller: _mobileController,
-                        hintText: "Enter Mobile No. (मोबाइल नंबर दर्ज करें)",
-                        icon: Icons.phone,
-                        inputType: TextInputType.phone,
-                        maxLength: 10,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: (v) {
-                          if (v == null || v.isEmpty)
-                            return "Enter mobile number (मोबाइल नंबर दर्ज करें)";
-                          return v.length == 10
-                              ? null
-                              : "Enter 10-digit number (10 अंकों का नंबर दर्ज करें)";
-                        },
-                      ),
-                      SizedBox(height: size.height * 0.02),
-
-                      // Password
-                      CustomTextFieldWidget(
-                        controller: _passwordController,
-                        hintText: "Enter Password (पासवर्ड दर्ज करें)",
-                        icon: Icons.lock,
-                        isPassword: true,
-                        obscured: obscurePassword,
-                        toggleObscured: () =>
-                            setState(() => obscurePassword = !obscurePassword),
-                        validator: (value) {
-                          List<String> errors = [];
-
-                          if (value == null || value.isEmpty) {
-                            errors.add(
-                              'Please enter your password (कृपया अपना पासवर्ड दर्ज करें)',
-                            );
-                          } else {
-                            if (value.length < 6) {
-                              errors.add(
-                                'At least 6 characters (कम से कम 6 अक्षर)',
-                              );
-                            }
-                            if (!RegExp(r'(?=.*[A-Z])').hasMatch(value)) {
-                              errors.add(
-                                'Must be one capital letter (एक बड़ा अक्षर होना चाहिए)',
-                              );
-                            }
-                            if (!RegExp(r'(?=.*[0-9])').hasMatch(value)) {
-                              errors.add(
-                                'Must be one number (एक अंक होना चाहिए)',
-                              );
-                            }
-                            if (!RegExp(
-                              r'(?=.*[!@#$%^&*(),.?":{}|<>])',
-                            ).hasMatch(value)) {
-                              errors.add(
-                                'Must be one symbol (एक प्रतीक होना चाहिए)',
-                              );
-                            }
-                          }
-
-                          return errors.isNotEmpty ? errors.join('\n') : null;
-                        },
-                      ),
-
-                      SizedBox(height: size.height * 0.02),
-
-                      // Confirm Password
-                      CustomTextFieldWidget(
-                        controller: _confirmPasswordController,
-                        hintText: "Confirm Password (पासवर्ड की पुष्टि करें)",
-                        icon: Icons.lock,
-                        isPassword: true,
-                        obscured: obscureConfirmPassword,
-                        toggleObscured: () => setState(
-                              () =>
-                          obscureConfirmPassword = !obscureConfirmPassword,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFb9e3fe),
+              Color(0xFFdff1ff),
+              Color(0xFFf0f8ff),
+            ],
+            stops: [0.0, 0.5, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(size.width * 0.04),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Name
+                        CustomTextFieldWidget(
+                          controller: _nameController,
+                          hintText: "Enter Full Name (पूरा नाम दर्ज करें)",
+                          icon: Icons.person,
+                          validator: (v) => v == null || v.isEmpty
+                              ? "Enter your name (अपना नाम दर्ज करें)"
+                              : null,
                         ),
-                        validator: (v) => v == _passwordController.text
-                            ? null
-                            : "Passwords do not match (पासवर्ड मेल नहीं खा रहा)",
-                      ),
-                      SizedBox(height: size.height * 0.02),
-                      // State Dropdown
-                      _buildDropdown(
-                        label: "State (राज्य)",
-                        value: selectedState,
-                        items: states.map((s) => s["label"]!).toList(),
-                        onChanged: (v) {
-                          setState(() {
-                            selectedState = v;
-                            selectedCity = null; // reset city
-                          });
+                        SizedBox(height: size.height * 0.02),
 
-                          if (v != null) {
-                            int stateId = int.tryParse(v) ?? 1;
-                            cityController.fetchCities(stateId); // 👈 API call
+                        // Email
+                        CustomTextFieldWidget(
+                          controller: _emailController,
+                          hintText: "Enter Email (ईमेल दर्ज करें)",
+                          icon: Icons.email,
+                          inputType: TextInputType.emailAddress,
+                          validator: (v) {
+                            if (v == null || v.isEmpty) {
+                              return "Enter your email (अपना ईमेल दर्ज करें)";
+                            }
+                            final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
+                            return emailRegex.hasMatch(v)
+                                ? null
+                                : "Enter valid email (मान्य ईमेल दर्ज करें)";
+                          },
+                        ),
+                        SizedBox(height: size.height * 0.02),
+
+                        // Mobile
+                        CustomTextFieldWidget(
+                          controller: _mobileController,
+                          hintText: "Enter Mobile No. (मोबाइल नंबर दर्ज करें)",
+                          icon: Icons.phone,
+                          inputType: TextInputType.phone,
+                          maxLength: 10,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          validator: (v) {
+                            if (v == null || v.isEmpty) {
+                              return "Enter mobile number (मोबाइल नंबर दर्ज करें)";
+                            }
+                            return v.length == 10
+                                ? null
+                                : "Enter 10-digit number (10 अंकों का नंबर दर्ज करें)";
+                          },
+                        ),
+                        SizedBox(height: size.height * 0.02),
+
+                        // Password
+                        CustomTextFieldWidget(
+                          controller: _passwordController,
+                          hintText: "Enter Password (पासवर्ड दर्ज करें)",
+                          icon: Icons.lock,
+                          isPassword: true,
+                          obscured: obscurePassword,
+                          toggleObscured: () => setState(
+                                () => obscurePassword = !obscurePassword,
+                          ),
+                          validator: (value) {
+                            List<String> errors = [];
+
+                            if (value == null || value.isEmpty) {
+                              errors.add(
+                                  'Please enter your password (कृपया अपना पासवर्ड दर्ज करें)');
+                            } else {
+                              if (value.length < 6) {
+                                errors.add('At least 6 characters (कम से कम 6 अक्षर)');
+                              }
+                              if (!RegExp(r'(?=.*[A-Z])').hasMatch(value)) {
+                                errors.add('Must be one capital letter (एक बड़ा अक्षर होना चाहिए)');
+                              }
+                              if (!RegExp(r'(?=.*[0-9])').hasMatch(value)) {
+                                errors.add('Must be one number (एक अंक होना चाहिए)');
+                              }
+                              if (!RegExp(r'(?=.*[!@#$%^&*(),.?":{}|<>])').hasMatch(value)) {
+                                errors.add('Must be one symbol (एक प्रतीक होना चाहिए)');
+                              }
+                            }
+
+                            return errors.isNotEmpty ? errors.join('\n') : null;
+                          },
+                        ),
+                        SizedBox(height: size.height * 0.02),
+
+                        // Confirm Password
+                        CustomTextFieldWidget(
+                          controller: _confirmPasswordController,
+                          hintText: "Confirm Password (पासवर्ड की पुष्टि करें)",
+                          icon: Icons.lock,
+                          isPassword: true,
+                          obscured: obscureConfirmPassword,
+                          toggleObscured: () => setState(
+                                () => obscureConfirmPassword = !obscureConfirmPassword,
+                          ),
+                          validator: (v) => v == _passwordController.text
+                              ? null
+                              : "Passwords do not match (पासवर्ड मेल नहीं खा रहा)",
+                        ),
+                        SizedBox(height: size.height * 0.02),
+
+                        // State Dropdown
+                        _buildDropdown(
+                          label: "State (राज्य)",
+                          value: selectedState,
+                          items: states.map((s) => s["label"]!).toList(),
+                          onChanged: (v) {
+                            setState(() {
+                              selectedState = v;
+                              selectedCity = null;
+                            });
+                            if (v != null) {
+                              int stateId = int.tryParse(v) ?? 1;
+                              cityController.fetchCities(stateId);
+                            }
+                          },
+                        ),
+                        SizedBox(height: size.height * 0.02),
+
+                        // City Dropdown
+                        Obx(() {
+                          if (cityController.isLoading.value) {
+                            return const Center(child: CircularProgressIndicator());
                           }
-                        },
-                      ),
-
-                      SizedBox(height: size.height * 0.02),
-
-                      // City Dropdown with API data
-                      Obx(() {
-                        if (cityController.isLoading.value) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
+                          return _buildDropdown(
+                            label: "City (शहर)",
+                            value: selectedCity,
+                            items: cityController.cities.map((c) => c.city).toList(),
+                            onChanged: (v) {
+                              setState(() {
+                                selectedCity = v;
+                                selectedBlock = null;
+                              });
+                              if (v != null) blockController.fetchBlocks(v);
+                            },
                           );
-                        }
+                        }),
+                        SizedBox(height: size.height * 0.02),
 
-                        return _buildDropdown(
-                          label: "City (शहर)",
-                          value: selectedCity,
-                          items: cityController.cities
-                              .map((c) => c.city)
-                              .toList(), // 👈 dynamic list
-                          onChanged: (v) {
-                            setState(() {
-                              selectedCity = v;
-                              selectedBlock = null; // reset block
-                            });
-                            if (v != null) {
-                              blockController.fetchBlocks(v); // 👈 API call
-                            }
-                          },
-                        );
-                      }),
-
-                      SizedBox(height: size.height * 0.02),
-
-                      Obx(() {
-                        if (blockController.isLoading.value) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
+                        // Block Dropdown
+                        Obx(() {
+                          if (blockController.isLoading.value) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+                          return _buildDropdown(
+                            label: "Block (ब्लॉक)",
+                            value: selectedBlock,
+                            items: blockController.blocks.map((b) => b.block).toList(),
+                            onChanged: (v) {
+                              setState(() {
+                                selectedBlock = v;
+                                selectedPanchayat = null;
+                              });
+                              if (v != null) panchayatController.fetchPanchayats(v);
+                            },
                           );
-                        }
+                        }),
+                        SizedBox(height: size.height * 0.02),
 
-                        return _buildDropdown(
-                          label: "Block (ब्लॉक)",
-                          value: selectedBlock,
-                          items: blockController.blocks
-                              .map((b) => b.block)
-                              .toList(),
-                          onChanged: (v) {
-                            setState(() {
-                              selectedBlock = v;
-                              selectedPanchayat = null;
-                            });
-                            if (v != null) {
-                              panchayatController.fetchPanchayats(
-                                v,
-                              ); // 👈 API call
-                            }
-                          },
-                        );
-                      }),
-                      SizedBox(height: size.height * 0.02),
-                      Obx(() {
-                        if (panchayatController.isLoading.value) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
+                        // Panchayat Dropdown
+                        Obx(() {
+                          if (panchayatController.isLoading.value) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+                          return _buildDropdown(
+                            label: "Panchayat (पंचायत)",
+                            value: selectedPanchayat,
+                            items: panchayatController.panchayats.map((p) => p.panchayat).toList(),
+                            onChanged: (v) {
+                              setState(() {
+                                selectedPanchayat = v;
+                                selectedGram = null;
+                              });
+                              if (v != null) gramController.fetchGrams(v);
+                            },
                           );
-                        }
-                        return _buildDropdown(
-                          label: "Panchayat (पंचायत)",
-                          value: selectedPanchayat,
-                          items: panchayatController.panchayats
-                              .map((p) => p.panchayat)
-                              .toList(),
-                          onChanged: (v) {
-                            setState(() {
-                              selectedPanchayat = v;
-                              selectedGram = null; // reset Gram
-                            });
-                            if (v != null) {
-                              gramController.fetchGrams(
-                                v,
-                              ); // 👈 API call for Gram
-                            }
-                          },
-                        );
-                      }),
-                      SizedBox(height: size.height * 0.02),
+                        }),
+                        SizedBox(height: size.height * 0.02),
 
-                      Obx(() {
-                        if (gramController.isLoading.value) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
+                        // Gram Dropdown
+                        Obx(() {
+                          if (gramController.isLoading.value) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+                          return _buildDropdown(
+                            label: "Gram (ग्राम)",
+                            value: selectedGram,
+                            items: gramController.grams.map((g) => g.gram).toList(),
+                            onChanged: (v) => setState(() => selectedGram = v),
                           );
-                        }
-                        return _buildDropdown(
-                          label: "Gram (ग्राम)",
-                          value: selectedGram,
-                          items: gramController.grams
-                              .map((g) => g.gram) // 👈 sirf name extract
-                              .toList(),
-                          onChanged: (v) => setState(() => selectedGram = v),
-                        );
-                      }),
+                        }),
+                        SizedBox(height: size.height * 0.02),
 
-                      SizedBox(height: size.height * 0.02),
+                        // Amount
+                        CustomTextFieldWidget(
+                          controller: _amountController,
+                          hintText: "Enter Amount (राशि दर्ज करें)",
+                          icon: Icons.money,
+                          inputType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        ),
+                        SizedBox(height: size.height * 0.02),
 
-                      CustomTextFieldWidget(
-                        controller: _amountController,
-                        hintText: "Enter Amount (राशि दर्ज करें)",
-                        icon: Icons.money,
-                        inputType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        // validator: (v) => v == null || v.isEmpty
-                        //     ? "Enter amount (राशि दर्ज करें)"
-                        //     : null,
-                      ),
-                      SizedBox(height: size.height * 0.02),
+                        // Committee
+                        CustomTextFieldWidget(
+                          controller: _committeeController,
+                          hintText: selectedMission != null && selectedMission!.isNotEmpty
+                              ? "Enter Committee for $selectedMission (समिति दर्ज करें)"
+                              : "Enter Committee for $selectedMission (समिति दर्ज करें)",
+                          icon: Icons.group,
+                        ),
+                        SizedBox(height: size.height * 0.02),
 
-                      CustomTextFieldWidget(
-                        controller: _committeeController,
-                        hintText: "Enter Committee (समिति दर्ज करें)",
-                        icon: Icons.group,
-                        // validator: (v) => v == null || v.isEmpty
-                        //     ? "Enter committee (समिति दर्ज करें)"
-                        //     : null,
-                      ),
-                      SizedBox(height: size.height * 0.02),
-
-                      CustomTextFieldWidget(
-                        controller: _upiController,
-                        hintText: "Enter UPI ID (यूपीआई आईडी दर्ज करें)",
-                        icon: Icons.account_balance_wallet,
-                        validator: (v) => v == null || v.isEmpty
-                            ? "Enter UPI ID (यूपीआई आईडी दर्ज करें)"
-                            : null,
-                      ),
-                    ],
+                        // UPI
+                        CustomTextFieldWidget(
+                          controller: _upiController,
+                          hintText: "Enter UPI ID (यूपीआई आईडी दर्ज करें)",
+                          icon: Icons.account_balance_wallet,
+                          validator: (v) => v == null || v.isEmpty
+                              ? "Enter UPI ID (यूपीआई आईडी दर्ज करें)"
+                              : null,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: size.height * 0.01),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Obx(() {
-                return CustomButtonWidget(
-                  label: "Register (पंजीकरण करें)",
-                  onPressed: _register,
-                  isLoading: controller.isLoading.value,
-                  height: size.height * 0.06,
-                );
-              }),
-            ),
-            SizedBox(height: size.height * 0.01),
-          ],
+              SizedBox(height: size.height * 0.01),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Obx(() {
+                  return CustomButtonWidget(
+                    label: "Register (पंजीकरण करें)",
+                    onPressed: _register,
+                    isLoading: controller.isLoading.value,
+                    height: size.height * 0.06,
+                  );
+                }),
+              ),
+              SizedBox(height: size.height * 0.01),
+            ],
+          ),
         ),
       ),
     );
@@ -392,11 +382,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         labelStyle: const TextStyle(color: AppColors.hintTextGrey),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.borderGrey),
+          borderSide: const BorderSide(color: AppColors.boreGrey),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.borderGrey),
+          borderSide: const BorderSide(color: AppColors.boreGrey),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -406,15 +396,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       ),
       value: value,
       items: items
-          .map(
-            (e) => DropdownMenuItem(
-          value: e,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(e),
-          ),
+          .map((e) => DropdownMenuItem(
+        value: e,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(e),
         ),
-      )
+      ))
           .toList(),
       onChanged: onChanged,
       validator: (val) => val == null ? "Select $label" : null,

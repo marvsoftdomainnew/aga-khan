@@ -326,7 +326,7 @@ class _AddBeneficiaryScreenState extends State<AddBeneficiaryScreen> {
     final bool showDeleteButton = nameControllers.length > 1;
 
     return Container(
-      margin: const EdgeInsets.only(left: 12, right: 12, bottom: 10),
+      margin: const EdgeInsets.only(left: 12, right: 12, bottom: 10,top: 5),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.lightestPrimary,

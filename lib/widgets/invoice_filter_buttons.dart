@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../Constants/app_colors.dart';
 
 class InvoiceFilterButtons extends StatelessWidget {
   final Function(String) onFilterSelected;
@@ -15,24 +16,29 @@ class InvoiceFilterButtons extends StatelessWidget {
     final buttonStyle = (String type) {
       final isSelected = selectedFilter == type;
       Color bgColor;
-      Color textColor = Colors.white;
+      Color textColor;
+      Color borderColor;
 
       switch (type) {
         case 'Pending':
-          bgColor = isSelected ? Colors.orange : Colors.orange.shade100;
-          textColor = isSelected ? Colors.white : Colors.orange.shade800;
+          bgColor = isSelected ? Colors.orange : Colors.grey.shade100;
+          textColor = isSelected ? AppColors.white : Colors.grey.shade700;
+          borderColor = isSelected ? Colors.transparent : Colors.grey.shade400;
           break;
         case 'Paid':
-          bgColor = isSelected ? Colors.green : Colors.green.shade100;
-          textColor = isSelected ? Colors.white : Colors.green.shade800;
+          bgColor = isSelected ? Colors.green : Colors.grey.shade100;
+          textColor = isSelected ? AppColors.white : Colors.grey.shade700;
+          borderColor = isSelected ? Colors.transparent : Colors.grey.shade400;
           break;
         case 'Overdue':
-          bgColor = isSelected ? Colors.red : Colors.red.shade100;
-          textColor = isSelected ? Colors.white : Colors.red.shade800;
+          bgColor = isSelected ? Colors.red : Colors.grey.shade100;
+          textColor = isSelected ? AppColors.white : Colors.grey.shade700;
+          borderColor = isSelected ? Colors.transparent : Colors.grey.shade400;
           break;
         default:
-          bgColor = Colors.grey.shade200;
-          textColor = Colors.grey.shade800;
+          bgColor = Colors.grey.shade100;
+          textColor = Colors.grey.shade700;
+          borderColor = Colors.grey.shade400;
       }
 
       return ElevatedButton.styleFrom(
@@ -40,15 +46,16 @@ class InvoiceFilterButtons extends StatelessWidget {
         foregroundColor: textColor,
         elevation: isSelected ? 4 : 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(80),
+          side: BorderSide(color: borderColor), // Add border
         ),
-        minimumSize: const Size(80, 36), // thinner buttons
+        minimumSize: const Size(80, 36),
         padding: const EdgeInsets.symmetric(horizontal: 16),
       );
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 18),
       color: Colors.white,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -57,10 +64,7 @@ class InvoiceFilterButtons extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () => onFilterSelected("Pending"),
               style: buttonStyle("Pending"),
-              child: const Text(
-                "Pending",
-                textAlign: TextAlign.center,
-              ),
+              child: const Text("Pending", textAlign: TextAlign.center),
             ),
           ),
           const SizedBox(width: 12),
@@ -68,10 +72,7 @@ class InvoiceFilterButtons extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () => onFilterSelected("Paid"),
               style: buttonStyle("Paid"),
-              child: const Text(
-                "Paid",
-                textAlign: TextAlign.center,
-              ),
+              child: const Text("Paid", textAlign: TextAlign.center),
             ),
           ),
           const SizedBox(width: 12),
@@ -79,10 +80,7 @@ class InvoiceFilterButtons extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () => onFilterSelected("Overdue"),
               style: buttonStyle("Overdue"),
-              child: const Text(
-                "Overdue",
-                textAlign: TextAlign.center,
-              ),
+              child: const Text("Overdue", textAlign: TextAlign.center),
             ),
           ),
         ],

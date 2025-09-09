@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../constants/app_keys.dart';
+import '../../roots/routes.dart';
 import '../../services/sharedpreferences_service.dart';
 import '../../viewmodels/dash_board_data_controller.dart';
 import '../../widgets/custom_floating_button.dart';
-import 'benifeciory_screen.dart'; // Import your custom button
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -76,17 +76,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // Custom Floating Button at bottom-right
          Padding(
-           padding: const EdgeInsets.only(bottom: 8.0),
+           padding: const EdgeInsets.only(bottom: 16.0,right: 16),
            child: Align(
                 alignment: Alignment.bottomRight,
                 child: CustomFloatingButton(
-                  label: "Add Connection", // Your button label
-                  icon: Icons.add,          // Optional icon
+                  label: "Beneficiaries",
+                  textSize: size.width * 0.045,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: size.width * 0.05,
+                    vertical: size.width * 0.030,
+                  ),
                   onTap: () {
-                    // Handle button tap here
-                    // debugPrint("Floating button tapped");
-                    // // You can navigate to another screen:
-                    Get.to(() => BeneficiaryScreen());
+                    Get.toNamed(AppRoutes.beneficiary);
                   },
                 ),
               ),

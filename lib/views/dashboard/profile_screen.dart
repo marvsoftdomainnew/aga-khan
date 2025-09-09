@@ -321,12 +321,11 @@
 
 import 'dart:convert';
 import 'dart:io';
-
+import 'package:akf/constants/app_keys.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../Constants/app_colors.dart';
 import '../../models/responses/login_response.dart';
 import '../../viewmodels/logout_controller.dart';
@@ -338,9 +337,8 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-final LogoutController logoutController = Get.put(LogoutController());
-
 class _ProfileScreenState extends State<ProfileScreen> {
+  final LogoutController logoutController = Get.put(LogoutController());
   User? user;
 
   @override
@@ -351,14 +349,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadUserData() async {
     final prefs = await SharedPreferences.getInstance();
-    final userData = prefs.getString("user");
+    final userData = prefs.getString(AppKeys.user);
 
     if (userData != null) {
-      setState(() {
-        user = User.fromJson(jsonDecode(userData));
+      final decoded = jsonDecode(userData);
+      debugPrint("🔍 Raw User Data: $userData");
+      decoded.forEach((key, value) {
+        debugPrint("➡️ $key: $value");
       });
+      setState(() {
+        user = User.fromJson(decoded);
+      });
+    } else {
+      debugPrint("⚠️ No user data found in SharedPreferences.");
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -391,11 +397,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 CircleAvatar(
                   radius: avatarRadius,
-                  backgroundColor: Colors.grey[200],
+                  backgroundColor: AppColors.lighterGrey,
                   child: Icon(
                     Icons.person,
                     size: avatarRadius * 1.2,
-                    color: Colors.grey[700],
+                    color: AppColors.grey,
                   ),
                 ),
                 SizedBox(width: size.width * 0.04),
@@ -408,15 +414,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: TextStyle(
                           fontSize: size.width * 0.05,
                           fontWeight: FontWeight.w600,
-                          color: Colors.black87,
+                          color: AppColors.primary,
                         ),
                       ),
-                      SizedBox(height: size.height * 0.005),
+                      SizedBox(height: size.height * 0.003),
                       Text(
-                        user?.mobile ?? "N/A",
+                        user?.mobile ?? "*****48768",
                         style: TextStyle(
                           fontSize: size.width * 0.04,
-                          color: Colors.grey[600],
+                          color: AppColors.hintTextGrey,
+                        ),
+                      ),
+                      Text(
+                        user?.email ?? "******@gmail.com",
+                        style: TextStyle(
+                          fontSize: size.width * 0.04,
+                          color: AppColors.hintTextGrey,
                         ),
                       ),
                     ],
@@ -476,7 +489,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         leading: Icon(
           icon,
-          color: isLogout ? Colors.red : Colors.blueAccent,
+          color: isLogout ? AppColors.alertRed : AppColors.primary,
           size: iconSize,
         ),
         title: Text(
@@ -484,7 +497,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: TextStyle(
             fontSize: iconSize * 0.55,
             fontWeight: FontWeight.w500,
-            color: isLogout ? Colors.red : Colors.black87,
+            color: isLogout ? AppColors.alertRed : AppColors.darkGrey,
           ),
         ),
         trailing: trailing != null

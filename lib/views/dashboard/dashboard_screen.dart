@@ -1,14 +1,13 @@
 import 'dart:async';
 import 'dart:io';
-
 import 'package:akf/views/dashboard/invoice_list_screen.dart';
 import 'package:akf/views/dashboard/profile_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
-
 import '../../constants/app_colors.dart';
+import '../../roots/routes.dart';
 import '../../viewmodels/dash_board_data_controller.dart';
 import '../../viewmodels/selected_index_controller.dart';
 import '../../viewmodels/logout_controller.dart';
@@ -31,9 +30,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // Titles for app bar
   final List<String> _titles = [
-    "Village Water Supply \n       ग्राम जल सप्लाई",
-    "Invoice",
-    "Profile",
+    "Village Water Supply \n       (ग्राम जल सप्लाई)",
+    "Invoice (इनवॉइस)",
+    "Profile (प्रोफ़ाइल)",
   ];
 
   late final List<Widget> _pages;
@@ -112,28 +111,60 @@ class _DashboardScreenState extends State<DashboardScreen> {
             },
           ),
           body: _pages[index],
-          bottomNavigationBar: BottomNavigationBar(
-            currentIndex: index,
-            backgroundColor: AppColors.lightPrimary,
-            onTap: _selectedIndexController.changeTab,
-            type: BottomNavigationBarType.fixed,
-            selectedItemColor: AppColors.primary,
-            unselectedItemColor: AppColors.black,
-            items: [
-              BottomNavigationBarItem(
-                icon: Icon(index == 0 ? Icons.home_rounded : Icons.home_outlined),
-                label: "Home",
+          bottomNavigationBar: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(24),
+                topRight: Radius.circular(24),
               ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.list_alt),
-                label: "Invoice",
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -4),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(24),
+                topRight: Radius.circular(24),
               ),
-              BottomNavigationBarItem(
-                icon: Icon(index == 2 ? Icons.person : Icons.person_outlined),
-                label: "Profile",
+              child: BottomNavigationBar(
+                currentIndex: index,
+                onTap: _selectedIndexController.changeTab,
+                type: BottomNavigationBarType.fixed,
+                backgroundColor: AppColors.lighterPrimary,
+                selectedItemColor: AppColors.primary,
+                unselectedItemColor: AppColors.darkGrey,
+                showSelectedLabels: true,
+                showUnselectedLabels: false, // Cleaner look
+                iconSize: 28,
+                selectedFontSize: 14,
+                unselectedFontSize: 12,
+                items: [
+                  BottomNavigationBarItem(
+                    icon: Icon(
+                      index == 0 ? Icons.home_rounded : Icons.home_outlined,
+                    ),
+                    label: "Home",
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.receipt_long),
+                    label: "Invoice",
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(
+                      index == 2 ? Icons.person_rounded : Icons.person_outline,
+                    ),
+                    label: "Profile",
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
+
         );
       }),
     );
@@ -194,8 +225,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _drawerTile(Icons.dashboard, "Dashboard डैशबोर्ड", () {
                     Navigator.pop(context);
                   }, iconSize, fontSize),
-                  _drawerTile(Icons.contacts, "Add Connection कनेक्शन जोड़ें", () {}, iconSize, fontSize),
-                  _drawerTile(Icons.beenhere_outlined, "Beneficiary Details लाभार्थी विवरण", () {}, iconSize, fontSize),
+                  _drawerTile(Icons.list_alt, "Beneficiaries List लाभार्थी सूची", () {
+                    Navigator.pop(context);
+                    Get.toNamed(AppRoutes.beneficiary);
+                  }, iconSize, fontSize),
+                  _drawerTile(Icons.person_add, "Add Beneficiary लाभार्थी जोड़ें", () {
+                    Navigator.pop(context);
+                  Get.toNamed(AppRoutes.addbeneficiary);}, iconSize, fontSize),
                   _drawerTile(Icons.report, "Reports रिपोर्टों", () {}, iconSize, fontSize),
                   _drawerTile(Icons.settings, "Settings सेटिंग", () {}, iconSize, fontSize),
                 ],
@@ -206,8 +242,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   const Divider(color: AppColors.borderGrey),
                   ListTile(
-                    leading: Icon(Icons.logout, color: Colors.red, size: iconSize),
-                    title: Text("Logout लॉग आउट", style: TextStyle(color: Colors.red, fontSize: fontSize)),
+                    leading: Icon(Icons.logout, color: AppColors.alertRed, size: iconSize),
+                    title: Text("Logout लॉग आउट", style: TextStyle(color: AppColors.alertRed, fontSize: fontSize)),
                     onTap: () {
                       Navigator.pop(context);
                       _showLogoutDialog(context);

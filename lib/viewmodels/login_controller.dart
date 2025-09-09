@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import '../constants/app_keys.dart';
 import '../models/requests/login_request.dart';
@@ -29,10 +30,16 @@ class LoginController extends GetxController {
         await prefs.setString(AppKeys.token, token);
         await prefs.setBool(AppKeys.isLogin, true);
 
-        // save only user data separately
+        // Print user data before saving
         if (response.user != null) {
-          await prefs.setString(AppKeys.user, jsonEncode(response.user!.toJson()));
+          final userJson = jsonEncode(response.user!.toJson());
+          debugPrint("🔍 User data to be saved: $userJson"); // <-- PRINT HERE
+          await prefs.setString(AppKeys.user, userJson);
         }
+        // // save only user data separately
+        // if (response.user != null) {
+        //   await prefs.setString(AppKeys.user, jsonEncode(response.user!.toJson()));
+        // }
         SnackbarUtil.showSuccess("Success", response.message ?? "Login successful");
         Get.offAllNamed(AppRoutes.dashboard);
       } else {

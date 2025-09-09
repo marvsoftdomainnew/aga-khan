@@ -37,18 +37,22 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     _initialize();
   }
 
+  // Future<void> _initialize() async {
+  //   final prefs = await SharedPreferencesService.getInstance();
+  //
+  //   bool isLogged = prefs.getBool(AppKeys.isLogin) ?? false;
+  //
+  //   await Future.delayed(const Duration(seconds: 3));
+  //
+  //   if (!isLogged) {
+  //     Get.offAllNamed(AppRoutes.login);
+  //   }  else {
+  //     Get.offAllNamed(AppRoutes.dashboard);
+  //   }
+  // }
   Future<void> _initialize() async {
-    final prefs = await SharedPreferencesService.getInstance();
-
-    bool isLogged = prefs.getBool(AppKeys.isLogin) ?? false;
-
     await Future.delayed(const Duration(seconds: 3));
-
-    if (!isLogged) {
-      Get.offAllNamed(AppRoutes.login);
-    }  else {
-      Get.offAllNamed(AppRoutes.dashboard);
-    }
+    Get.offAllNamed(AppRoutes.missionSelection);
   }
 
   @override

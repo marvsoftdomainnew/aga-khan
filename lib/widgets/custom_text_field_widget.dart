@@ -40,7 +40,7 @@ class __CustomTextFieldState extends State<CustomTextFieldWidget> {
   @override
   Widget build(BuildContext context) {
     final Color effectiveBorderColor =
-        widget.borderColor ?? AppColors.borderGrey;
+        widget.borderColor ?? AppColors.boreGrey;
 
     return TextFormField(
       controller: widget.controller,

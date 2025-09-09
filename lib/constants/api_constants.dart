@@ -17,5 +17,6 @@ class ApiConstants {
   static const String addbeneficiaryUrl = "$baseUrl/adduserdata";
   static const String dashboardUrl = "$baseUrl/dashboard/totalsummaryjjm";
   static const String dashboardDataUrl = "$baseUrl/dashboard/totalsummaryjjm";
+  static const String createInvoiceUrl = "$baseUrl/invoice/generate";
   // static String updateCategoryUrl(String categoryId) => "$baseUrl/user/category/$categoryId";
 }
