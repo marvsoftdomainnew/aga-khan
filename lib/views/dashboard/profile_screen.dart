@@ -322,6 +322,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:akf/constants/app_keys.dart';
+import 'package:akf/roots/routes.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -447,19 +448,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildMenuItem(
                   Icons.account_balance,
                   "Add Bank Account\nबैंक खाता जोड़ें",
-                  iconSize,
+                  iconSize,onTap: (){Get.toNamed(AppRoutes.addAccount);}
                 ),
-                _buildMenuItem(Icons.settings, "Settings\nसेटिंग", iconSize),
+                // _buildMenuItem(Icons.settings, "Settings\nसेटिंग", iconSize),
                 _buildMenuItem(
                   Icons.language,
                   "Language\nभाषा",
                   iconSize,
-                  trailing: "English\nअंग्रेज़ी",
+                  trailing: "English\nअंग्रेज़ी"
                 ),
                 _buildMenuItem(
                   Icons.help,
                   "Help & Support\nसहायता एवं समर्थन",
-                  iconSize,
+                  iconSize,onTap: (){Get.toNamed(AppRoutes.helpSupport);}
                 ),
                 _buildMenuItem(Icons.star, "Rate Us\nरेटिंग", iconSize),
                 _buildMenuItem(Icons.info, "About Us\nविषय में", iconSize),

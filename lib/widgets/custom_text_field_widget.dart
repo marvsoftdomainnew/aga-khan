@@ -14,6 +14,7 @@ class CustomTextFieldWidget extends StatefulWidget {
   final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
   final Color? borderColor;
+  final String? selectedMission;
 
   const CustomTextFieldWidget({
     super.key,
@@ -28,6 +29,7 @@ class CustomTextFieldWidget extends StatefulWidget {
     this.maxLength,
     this.inputFormatters,
     this.borderColor,
+    this.selectedMission,
   });
 
   @override
@@ -41,6 +43,9 @@ class __CustomTextFieldState extends State<CustomTextFieldWidget> {
   Widget build(BuildContext context) {
     final Color effectiveBorderColor =
         widget.borderColor ?? AppColors.boreGrey;
+
+    final Color primaryColor =
+    widget.selectedMission == "SBM" ? AppColors.successGreen : AppColors.primary;
 
     return TextFormField(
       controller: widget.controller,
@@ -65,7 +70,7 @@ class __CustomTextFieldState extends State<CustomTextFieldWidget> {
         ),
         hintText: widget.hintText,
         hintStyle: const TextStyle(color: AppColors.hintTextGrey),
-        prefixIcon: Icon(widget.icon, color: AppColors.primary),
+        prefixIcon: Icon(widget.icon, color: primaryColor),
         contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
         suffixIcon: widget.isPassword
             ? Padding(

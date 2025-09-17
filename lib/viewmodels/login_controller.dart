@@ -24,7 +24,7 @@ class LoginController extends GetxController {
       final request = LoginRequest(mobile: mobile, password: password);
       final response = await _repository.login(request);
 
-      if (response.statusCode == 200 && response.token != null) {
+      if (response.statusCode == 200) {
         final token =response.token!;
         final prefs = await SharedPreferencesService.getInstance();
         await prefs.setString(AppKeys.token, token);
@@ -33,13 +33,9 @@ class LoginController extends GetxController {
         // Print user data before saving
         if (response.user != null) {
           final userJson = jsonEncode(response.user!.toJson());
-          debugPrint("🔍 User data to be saved: $userJson"); // <-- PRINT HERE
+          debugPrint("🔍 User data to be saved: $userJson");
           await prefs.setString(AppKeys.user, userJson);
         }
-        // // save only user data separately
-        // if (response.user != null) {
-        //   await prefs.setString(AppKeys.user, jsonEncode(response.user!.toJson()));
-        // }
         SnackbarUtil.showSuccess("Success", response.message ?? "Login successful");
         Get.offAllNamed(AppRoutes.dashboard);
       } else {

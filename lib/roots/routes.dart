@@ -1,5 +1,7 @@
 import 'package:akf/models/responses/benifeciory_response.dart';
 import 'package:akf/views/dashboard/benifeciory_screen.dart';
+import 'package:akf/views/profile/add_account_screen.dart';
+import 'package:akf/views/profile/help_support_screen.dart';
 import 'package:get/get_navigation/src/routes/get_route.dart';
 import 'package:get/get_navigation/src/routes/transitions_type.dart';
 import '../views/auth/forgot_password_screen.dart';
@@ -19,6 +21,8 @@ class AppRoutes {
   static const addbeneficiary = '/addbeneficiary';
   static const beneficiary = '/beneficiary';
   static const missionSelection = '/missionSelection';
+  static const addAccount = '/addAccount';
+  static const helpSupport = '/helpSupport';
 
 
 
@@ -47,6 +51,8 @@ class AppRoutes {
       _buildPage(name: addbeneficiary, page: () => const AddBeneficiaryScreen()),
       _buildPage(name: beneficiary, page: () =>  BeneficiaryScreen()),
       _buildPage(name: missionSelection, page: () =>  MissionSelectionScreen()),
+      _buildPage(name: addAccount, page: () =>  AddAccountScreen()),
+      _buildPage(name: helpSupport, page: () =>  HelpSupportScreen()),
 
     ];
   }

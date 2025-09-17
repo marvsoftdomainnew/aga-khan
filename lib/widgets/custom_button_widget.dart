@@ -12,6 +12,7 @@ class CustomButtonWidget extends StatelessWidget {
   final double? borderRadius;
   final bool isLoading;
   final bool isDisabled;
+  final String? selectedMission;
 
   const CustomButtonWidget({
     Key? key,
@@ -25,20 +26,23 @@ class CustomButtonWidget extends StatelessWidget {
     this.borderRadius,
     this.isLoading = false,
     this.isDisabled = false,
+    this.selectedMission,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
+    final Color primaryColor =
+    selectedMission == "SBM" ? AppColors.successGreen : AppColors.primary;
 
     final effectiveBackgroundColor =
-    (isDisabled && !isLoading) ? AppColors.lighterGrey : (backgroundColor ?? AppColors.primary);
+    (isDisabled && !isLoading) ? AppColors.lighterGrey : (backgroundColor ?? primaryColor);
 
     final effectiveTextColor =
     (isDisabled && !isLoading) ? AppColors.darkGrey : (labelColor ?? AppColors.white);
 
     return SizedBox(
-      height: height ?? mediaQuery.size.height * 0.07,
+      height: height ?? mediaQuery.size.height * 0.06,
       width: width ?? double.infinity,
       child: ElevatedButton(
         onPressed: (isLoading || isDisabled) ? null : onPressed,
