@@ -1,4 +1,5 @@
 import 'package:akf/roots/routes.dart';
+import 'package:akf/views/dashboard/dashboard_screen.dart';
 import 'package:akf/widgets/custom_button_widget.dart';
 import 'package:akf/widgets/custom_text_field_widget.dart';
 import 'package:flutter/material.dart';
@@ -176,6 +177,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     Obx(() {
                       return CustomButtonWidget(
                         label: 'Login (लॉग इन करें)',
+                        // onPressed: () {
+                        //   Navigator.push(
+                        //     context,
+                        //     MaterialPageRoute(
+                        //       builder: (context) => DashboardScreen(),
+                        //     ),
+                        //   );
+                        // },
                         onPressed: _login,
                         height: screenHeight * 0.06,
                         isLoading: loginController.isLoading.value,

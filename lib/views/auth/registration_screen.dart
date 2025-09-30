@@ -36,7 +36,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _amountController = TextEditingController();
   final _committeeController = TextEditingController();
   final _upiController = TextEditingController();
-
+  String? selectedStateValue;
   String? selectedState;
   String? selectedCity;
   String? selectedBlock;
@@ -73,7 +73,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         mobile: _mobileController.text.trim(),
         password: _passwordController.text.trim(),
         passwordConfirmation: _confirmPasswordController.text.trim(),
-        state: selectedState ?? "",
+        state: selectedStateValue ?? "",
         city: selectedCity ?? "",
         block: selectedBlock ?? "",
         panchayat: selectedPanchayat ?? "",
@@ -225,21 +225,35 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         SizedBox(height: size.height * 0.02),
 
                         // State Dropdown
-                        _buildDropdown(
-                          label: "State (राज्य)",
-                          value: selectedState,
-                          items: states.map((s) => s["label"]!).toList(),
-                          onChanged: (v) {
+                        DropdownButtonFormField<String>(
+                          decoration: InputDecoration(
+                            labelText: "State (राज्य)",
+                            labelStyle: const TextStyle(color: AppColors.hintTextGrey),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: AppColors.boreGrey),
+                            ),
+                          ),
+                          value: selectedStateValue,
+                          items: states
+                              .map((state) => DropdownMenuItem(
+                            value: state["value"], // API value
+                            child: Text(state["label"]!), // Label for UI
+                          ))
+                              .toList(),
+                          onChanged: (val) {
                             setState(() {
-                              selectedState = v;
-                              selectedCity = null;
+                              selectedStateValue = val;
+                              selectedCity = null; // reset dependent dropdowns
                             });
-                            if (v != null) {
-                              int stateId = int.tryParse(v) ?? 1;
+                            if (val != null) {
+                              int stateId = int.tryParse(val) ?? 1;
                               cityController.fetchCities(stateId);
                             }
                           },
+                          validator: (val) => val == null ? "Select State" : null,
                         ),
+
                         SizedBox(height: size.height * 0.02),
 
                         // City Dropdown
