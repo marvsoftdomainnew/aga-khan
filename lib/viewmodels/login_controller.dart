@@ -21,7 +21,10 @@ class LoginController extends GetxController {
     errorText.value = null;
 
     try {
-      final request = LoginRequest(mobile: mobile, password: password);
+      final request = LoginRequest(mobile: mobile,
+// password: "123456"
+          password: password
+      );
       final response = await _repository.login(request);
 
       if (response.statusCode == 200) {
